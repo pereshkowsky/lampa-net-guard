@@ -1,4 +1,4 @@
-// Lampa Net Guard 1.0.0. No external dependencies or telemetry.
+// Lampa Net Guard 1.0.1. No external dependencies or telemetry.
 (function (w, L) {
     'use strict';
     if (w.LampaNetGuard || !L || !L.Android || typeof L.Android.httpReq !== 'function') return;
@@ -60,7 +60,8 @@
         const elapsed = () => Date.now() - started;
         const limit = Math.min(site === 1 ? 30000 : 21000, Math.max(1000, Number(p.timeout) || 20000));
         const delay = Math.min(3500, Math.floor(limit / 2));
-        const url = p.url;
+        // The TV redirects lampa.app to HTTPS. Avoid forwarding any headers through redirects.
+        const url = site === 1 ? p.url.replace(/^http:/i, 'https:') : p.url;
         const headers = Object.assign({}, p.headers);
         let done = false, tried = false, controller, failure, late, expiry, cutoff;
 
@@ -171,7 +172,7 @@
     document.addEventListener('visibilitychange', () => document.hidden ? record(0, 9) : resume());
     w.addEventListener('pageshow', resume);
     w.addEventListener('focus', () => { if (active.size) resume(); });
-    w.LampaNetGuard = {version: '1.0.0', history: () => rows.map(r => r.slice())};
+    w.LampaNetGuard = {version: '1.0.1', history: () => rows.map(r => r.slice())};
     record(0, 0);
 
     if (L.SettingsApi && L.Select) {
@@ -179,7 +180,7 @@
         L.SettingsApi.addComponent({component, name: 'Сеть Lampa',
             icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h6l2-5 4 10 2-5h6"/></svg>'});
         L.SettingsApi.addParam({component, param: {name: component + '_journal', type: 'button'},
-            field: {name: 'Журнал запросов', description: 'Net Guard 1.0.0 · последние 80 событий на этом ТВ'},
+            field: {name: 'Журнал запросов', description: 'Net Guard 1.0.1 · последние 80 событий на этом ТВ'},
             onChange: () => {
                 const back = L.Controller.enabled().name;
                 L.Select.show({title: 'Сеть Lampa', items: rows.slice().reverse().map(r => ({

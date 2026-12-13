@@ -79,6 +79,15 @@ test('WebView race lost to Android aborts fallback', async () => {
     assert.ok(h.seen[0].opts.signal.aborted);
     assert.deepEqual(h.result, ['native']);
 });
+test('TV HTTP parser uses HTTPS directly without redirects', async () => {
+    const h = harness();
+    h.go({url:query.replace('https:', 'http:')});
+    h.tick(3600);
+    assert.equal(h.seen[0].url, query);
+    assert.equal(h.seen[0].opts.redirect, 'error');
+    h.calls[0].complite('native');
+    await flush();
+});
 test('hidden TV defers retry, resumes once with same Skaz headers', async () => {
     const h = harness();
     h.go({url: skaz, dataType: 'text', headers: {'X-Kit-AesGcm': 'private'}});
